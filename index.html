@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="StyleSheet" href="style.css" type="text/css" media="all" />
+  <title>UDH: Uncertainty-driven Depth Hypotheses for Sparse-View Gaussian Splatting</title>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="UDH: Uncertainty-driven Depth Hypotheses for Sparse-View Gaussian Splatting" />
+  <meta property="og:type" content="website" />
+
+  <!-- GitHub buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+
+  <style>
+    :root {
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --link: #1a73e8;
+      --link-hover: #0b57d0;
+      --maxw: 1100px;
+
+      --small-video-w: 260px;
+      --small-video-gap: 8px;
+
+      --page-bg: #ffffff;
+      --compare-bg: var(--page-bg);
+    }
+
+    body {
+      color: var(--text);
+      background: var(--page-bg);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .section { padding: 28px 0; }
+    .section.compact { padding: 18px 0; }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+
+    .title {
+      text-align: center;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 24px 0 10px;
+    }
+
+    /* ===== NEW: nicer top buttons (arXiv / PDF / Code) ===== */
+    .top-cta {
+      max-width: 980px;
+      margin: 0 auto 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .top-cta .cta-row {
+      display: inline-flex;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06);
+    }
+
+    .cta-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 650;
+      font-size: 15px;
+      line-height: 1;
+      text-decoration: none;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .cta-btn:hover {
+      text-decoration: none;
+      border-color: rgba(26, 115, 232, 0.35);
+      box-shadow: 0 10px 24px rgba(26, 115, 232, 0.10);
+      transform: translateY(-1px);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .cta-btn.primary {
+      background: linear-gradient(180deg, #1a73e8 0%, #0b57d0 100%);
+      color: #fff;
+      border-color: rgba(11, 87, 208, 0.35);
+      box-shadow: 0 12px 26px rgba(26, 115, 232, 0.22);
+    }
+
+    .cta-btn.primary:hover {
+      box-shadow: 0 16px 32px rgba(26, 115, 232, 0.28);
+      border-color: rgba(11, 87, 208, 0.55);
+    }
+
+    @media (max-width: 520px) {
+      .top-cta .cta-row {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        border-radius: 16px;
+      }
+      .cta-btn {
+        flex: 1 1 120px;
+      }
+    }
+
+    .authors-wrap {
+      max-width: 980px;
+      margin: 8px auto 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 44px;
+      text-align: center;
+    }
+
+    .author {
+      font-size: 20px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .affiliation {
+      text-align: center;
+      font-size: 18px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    a:visited { color: var(--link); }
+
+    .teaser { margin-top: 10px; text-align: center; }
+
+    .teaser img {
+      width: 100%;
+      max-width: 1000px;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .caption {
+      max-width: 980px;
+      margin: 14px auto 0;
+      text-align: center;
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    h1 { font-size: 28px; margin: 0 0 10px; text-align: center; }
+
+    .prose {
+      max-width: 980px;
+      margin: 0 auto;
+      font-size: 18px;
+    }
+
+    .paper-card {
+      max-width: 980px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: #fff;
+    }
+
+    .paper-item {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .paper-thumb {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .paper-meta { font-size: 16px; color: var(--muted); margin-bottom: 6px; }
+    .paper-title { font-size: 18px; font-weight: 700; margin: 0 0 10px; }
+    .paper-links a { display: inline-block; margin-right: 12px; font-size: 18px; }
+
+    .results { max-width: 1100px; margin: 0 auto; }
+
+    .video-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .video-row video {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .video-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, var(--small-video-w));
+      gap: var(--small-video-gap);
+      justify-content: center;
+      align-items: start;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .video-grid-4 video {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #000;
+      display: block;
+    }
+
+    figure { margin: 0 auto 18px; max-width: var(--maxw); text-align: center; }
+
+    figure img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    figcaption { margin-top: 10px; font-size: 18px; color: var(--muted); }
+
+    /* ===== looping mesh orbit videos (GIF-style) ===== */
+    .orbit-video {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .orbit-video + .orbit-video { margin-top: 32px; }
+
+    /* ===== one figure per section in the results area ===== */
+    .result-block { padding-top: 40px; padding-bottom: 40px; }
+    .result-block figure { margin-bottom: 0; }
+    .result-block figcaption { margin: 0 auto 16px; max-width: 980px; }
+    .result-block figure > img { margin-top: 0; }
+
+    /* ===== draggable image compare ===== */
+    .img-compare {
+      --pos: 50%;
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--compare-bg);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .img-compare__base { width: 100%; height: auto; display: block; }
+
+    .img-compare__overlay {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 var(--pos));
+      -webkit-clip-path: inset(0 0 0 var(--pos));
+      pointer-events: none;
+      background: var(--compare-bg);
+    }
+
+    .img-compare__overlay img { width: 100%; height: auto; display: block; }
+
+    .img-compare__handle {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: var(--pos);
+      transform: translateX(-50%);
+      width: 2px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .img-compare__knob {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .img-compare__knob::before { content: "↔"; color: #fff; font-size: 18px; line-height: 1; }
+
+    .img-compare__label {
+      position: absolute;
+      top: 12px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(17, 24, 39, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .img-compare__label.left { left: 12px; }
+    .img-compare__label.right { right: 12px; }
+
+    /* ===== Compare + Reference in one row ===== */
+    .compare-row {
+      max-width: 1100px;
+      margin: 0 auto 18px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .compare-cell { display: flex; flex-direction: column; gap: 10px; }
+
+    .compare-cap {
+      text-align: center;
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .compare-source {
+      max-width: 1100px;
+      margin: -6px auto 18px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .ref-media {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--compare-bg);
+    }
+
+    .ref-media img { width: 100%; height: auto; display: block; border-radius: 0; }
+
+    @media (max-width: 820px) {
+      .video-row { grid-template-columns: 1fr; }
+      .paper-item { grid-template-columns: 1fr; }
+      .paper-thumb { max-width: 260px; margin: 0 auto; }
+      .author { font-size: 18px; }
+      .affiliation { font-size: 16px; }
+      .prose { font-size: 17px; }
+      .compare-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="title">UDH: Uncertainty-driven Depth Hypotheses for Sparse-View Gaussian Splatting</div>
+
+    <!-- NEW: arXiv / PDF / Code (better layout) -->
+    <div class="top-cta" aria-label="Quick links">
+      <div class="cta-row">
+        <a class="cta-btn primary" href="" target="_blank" rel="noopener noreferrer">arXiv</a>
+        <a class="cta-btn" href="./resources/paper.pdf" target="_blank" rel="noopener noreferrer">PDF</a>
+        <a class="cta-btn" href="" target="_blank" rel="noopener noreferrer">Code (coming soon!)</a>
+      </div>
+    </div>
+
+    <div class="authors-wrap">
+      <span class="author">Harish N Sathishchandra</span>
+      <span class="author">
+        <a href="https://jiang-cx.github.io/" target="_blank" rel="noopener noreferrer">Liyan Chen</a>
+      </span>
+      <span class="author">
+        <a href="https://mordohai.github.io/" target="_blank" rel="noopener noreferrer">Philippos Mordohai</a>
+      </span>
+    </div>
+
+    <div class="affiliation">
+      <a href="https://www.stevens.edu/" target="_blank" rel="noopener noreferrer">
+        Stevens Institute of Technology
+      </a>
+    </div>
+
+    <div class="section compact teaser">
+      <img src="./resources/overview.jpg" alt="Overview figure" />
+      <div class="caption">
+        Overview of the proposed method. We initialize the 3D splats from MASt3R-SfM and randomly draw pixels from training views weighted by the rendered uncertainty maps.
+        We then sample hypotheses points along the rays of the chosen pixels by randomly selecting a subset of the most confident splats from those that contributed 
+        to a drawn pixel, weighted by their per splat confidences. This is followed by multiview hypotheses testing and selection, which is used as targets to supervise the rendered 
+        depthmaps.
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <div class="container section">
+    <h1>Abstract</h1>
+    <div class="prose">
+      <p>
+        Reconstructing accurate geometry with Gaussian Splatting from sparse views remains challenging: limited multi-view supervision allows floaters and misplaced Gaussians to 
+        explain the training images, trapping photometric loss in local minima. We introduce <strong>UDH</strong>, <strong>U</strong>ncertainty-driven <strong>D</strong>epth <strong>H</strong>ypotheses for 
+        Sparse-View Gaussian Splatting, which periodically generates and selects reliable target depths to guide geometric optimization. UDH learns per-Gaussian uncertainty 
+        from inconsistencies measured over nearby virtual-camera renderings, aggregating supervision across all training views. Central to escaping local minima are two 
+        uncertainty-guided randomized selection processes: sampling target pixels for depth update and selecting reliable splats to propose depth and normal hypotheses along their 
+        viewing rays. Experiments on Tanks and Temples and DTU datasets demonstrate improved surface reconstruction.
+      </p>
+    </div>
+  </div>
+
+  <hr />
+  <!-- ===== Reference (LEFT) + Compare (RIGHT) ===== -->
+  <div class="compare-row">
+    <!-- LEFT: Reference -->
+    <div class="compare-cell">
+      <div class="ref-media">
+        <img src="./resources/caterpillar_GT_cropped.jpg" alt="Caterpillar Mesh (ground truth)" />
+      </div>
+      <p class="compare-cap">Reference Mesh.</p>
+    </div>
+
+    <!-- RIGHT: draggable compare -->
+    <div class="compare-cell">
+      <div class="img-compare" data-start="50" aria-label="Drag to compare MAtCha and UDH">
+        <img class="img-compare__base" src="./resources/caterpillar_matcha_cropped.jpg" alt="MAtCha result (lion)" />
+
+        <div class="img-compare__overlay" aria-hidden="true">
+          <img src="./resources/caterpillar_UDH_cropped.jpg" alt="" />
+        </div>
+
+        <div class="img-compare__label left">MAtCha</div>
+        <div class="img-compare__label right">UDH</div>
+
+        <div class="img-compare__handle" aria-hidden="true">
+          <div class="img-compare__knob"></div>
+        </div>
+      </div>
+
+      <p class="compare-cap">MAtCha (left) vs UDH (right).</p>
+    </div>
+  </div>
+
+  <hr />
+
+  <div class="container section">
+    <h1 id="paper">Paper and Code</h1>
+
+    <div class="paper-card">
+      <div class="paper-item">
+        <a href="./resources/paper.pdf" target="_blank" rel="noopener noreferrer">
+          <img class="paper-thumb" src="./resources/page_1.png" alt="Paper preview (page 1)" />
+        </a>
+
+        <div>
+          <div class="paper-meta">H. Sathishchandra, L. Chen, P. Mordohai</div>
+          <div class="paper-title">UDH: Uncertainty-driven Depth Hypotheses for Sparse-View Gaussian Splatting</div>
+          <div class="paper-meta">arXiv, 2026.</div>
+
+          <div class="paper-links">
+            <a href="" target="_blank" rel="noopener noreferrer">[arXiv]</a>
+            <a href="" target="_blank" rel="noopener noreferrer">[Code (coming soon!)]</a>
+            <a href="" target="_blank" rel="noopener noreferrer">[BibTeX]</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- ===== TnT mesh orbits ===== -->
+  <div class="container section result-block">
+    <figure>
+      <figcaption>
+        Orbit views of the extracted meshes from UDH and the baselines on the Tanks and Temples dataset (Barn, Truck).
+      </figcaption>
+      <video class="orbit-video" src="./resources/tnt_barn_orbit.mp4" autoplay loop muted playsinline aria-label="TnT Barn mesh orbit"></video>
+      <video class="orbit-video" src="./resources/tnt_truck_orbit.mp4" autoplay loop muted playsinline aria-label="TnT Truck mesh orbit"></video>
+    </figure>
+  </div>
+
+  <hr />
+
+  <!-- ===== DTU mesh orbits ===== -->
+  <div class="container section result-block">
+    <figure>
+      <figcaption>
+        Orbit views of the reconstructed surfaces from UDH and the baselines on DTU in the small overlap setting (scan24, scan65, scan106).
+      </figcaption>
+      <video class="orbit-video" src="./resources/dtu_scan24_orbit.mp4" autoplay loop muted playsinline aria-label="DTU scan24 mesh orbit"></video>
+      <video class="orbit-video" src="./resources/dtu_scan65_orbit.mp4" autoplay loop muted playsinline aria-label="DTU scan65 mesh orbit"></video>
+      <video class="orbit-video" src="./resources/dtu_scan106_orbit.mp4" autoplay loop muted playsinline aria-label="DTU scan106 mesh orbit"></video>
+    </figure>
+  </div>
+
+  <hr />
+
+  <!-- ===== TnT precision/recall + Barn zoom-ins ===== -->
+  <div class="container section result-block">
+    <figure>
+      <figcaption>
+        Comparison of our method with previous sparse view Gaussian Splatting-based methods on the Tanks and Temples dataset.
+      </figcaption>
+      <img src="./resources/results_compare.jpg" alt="results compare" />
+    </figure>
+  </div>
+
+  <hr />
+
+  <!-- ===== TnT mesh grid ===== -->
+  <div class="container section result-block">
+    <figure>
+      <figcaption>
+        Qualitative comparison of extracted meshes between UDH and the baselines on the TnT dataset using only 20 training views.
+      </figcaption>
+      <img src="./resources/tnt_compare.jpg" alt="TnT reconstructions" />
+    </figure>
+  </div>
+
+  <hr />
+
+  <!-- ===== DTU mesh grid ===== -->
+  <div class="container section result-block">
+    <figure>
+      <figcaption>
+        Qualitative comparison of reconstructed surface between UDH and the baselines on the DTU large overlap setting using only
+        3 training views.
+      </figcaption>
+      <img src="./resources/dtu_compare.jpg" alt="DTU reconstructions" />
+    </figure>
+  </div>
+
+  <hr />
+
+  <div class="container section">
+    <h1>Acknowledgements</h1>
+    <div class="prose" style="text-align:center;">
+      The website is modified from this <a href="https://yqdch.github.io/DHSP3D/" target="_blank"
+        rel="noopener noreferrer">template</a>.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function setPos(el, x01) {
+        const clamped = Math.min(0.999, Math.max(0.001, x01));
+        el.style.setProperty('--pos', (clamped * 100).toFixed(2) + '%');
+      }
+
+      function bindCompare(el) {
+        const start = parseFloat(el.dataset.start || '50');
+        setPos(el, start / 100);
+
+        let dragging = false;
+
+        function updateFromEvent(e) {
+          const rect = el.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          setPos(el, x);
+        }
+
+        el.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+          updateFromEvent(e);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          updateFromEvent(e);
+        });
+
+        window.addEventListener('pointerup', () => {
+          dragging = false;
+        });
+
+        el.addEventListener('click', (e) => updateFromEvent(e));
+      }
+
+      document.querySelectorAll('.img-compare').forEach(bindCompare);
+    })();
+  </script>
+</body>
+</html>
