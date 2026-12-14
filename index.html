@@ -175,6 +175,34 @@
       margin: 0 auto;
     }
 
+    /* ===== Fig. 1: overview (top left) + TnT bubble plot (bottom left) + Barn meshes (right, both rows) ===== */
+    /* wider than the 1100px text column so the figures stay legible */
+    .container-wide { max-width: 1400px; }
+
+    /*
+      Left column width chosen so that both columns end at the same height:
+        left  height = w1 * (852/2000 + 852/1481) + row gap = w1 * 1.001290 + 16px
+        right height = w2 * 1149/1800                        = w2 * 0.638333
+        w1 + w2 = 100% - column gap
+      => w1 = ((100% - 20px) * 0.638333 - 16px) / 1.639623
+    */
+    .teaser-grid {
+      display: grid;
+      grid-template-columns: calc(((100% - 20px) * 0.638333 - 16px) / 1.639623) minmax(0, 1fr);
+      grid-template-areas:
+        "ov   barn"
+        "bub  barn";
+      column-gap: 20px;
+      row-gap: 16px;
+      align-items: start;
+    }
+
+    .teaser-grid a { display: block; }
+    .teaser-grid img { max-width: 100%; }
+    .teaser-grid .t-ov   { grid-area: ov; }
+    .teaser-grid .t-bub  { grid-area: bub; }
+    .teaser-grid .t-barn { grid-area: barn; }
+
     .caption {
       max-width: 980px;
       margin: 14px auto 0;
@@ -401,6 +429,10 @@
       .affiliation { font-size: 16px; }
       .prose { font-size: 17px; }
       .compare-row { grid-template-columns: 1fr; }
+      .teaser-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "ov" "bub" "barn";
+      }
     }
   </style>
 </head>
@@ -433,14 +465,30 @@
         Stevens Institute of Technology
       </a>
     </div>
+  </div>
 
+  <div class="container container-wide">
     <div class="section compact teaser">
-      <img src="./resources/overview.jpg" alt="Overview figure" />
+      <div class="teaser-grid">
+        <a class="t-ov" href="./resources/overview.jpg" target="_blank" rel="noopener noreferrer">
+          <img src="./resources/overview.jpg" width="2000" height="852" alt="Overview figure" />
+        </a>
+        <a class="t-bub" href="./resources/tnt_bubble.jpg" target="_blank" rel="noopener noreferrer">
+          <img src="./resources/tnt_bubble.jpg" width="1481" height="852" alt="Precision-recall bubble plot on Tanks and Temples" />
+        </a>
+        <a class="t-barn" href="./resources/barn_compare.jpg" target="_blank" rel="noopener noreferrer">
+          <img src="./resources/barn_compare.jpg" width="1800" height="1149" alt="Barn surface reconstructions: GT mesh, DP-GS, MAtCha and UDH" />
+        </a>
+      </div>
       <div class="caption">
-        Overview of the proposed method. We initialize the 3D splats from MASt3R-SfM and randomly draw pixels from training views weighted by the rendered uncertainty maps.
+        <strong>Top left:</strong> Overview of the proposed method. We initialize the 3D splats from MASt3R-SfM and randomly draw pixels from training views weighted by the rendered uncertainty maps.
         We then sample hypotheses points along the rays of the chosen pixels by randomly selecting a subset of the most confident splats from those that contributed 
         to a drawn pixel, weighted by their per splat confidences. This is followed by multiview hypotheses testing and selection, which is used as targets to supervise the rendered 
         depthmaps.
+        <strong>Bottom left:</strong> Precision and recall on Tanks and Temples for UDH and five baselines (PGSR, VGGS, FatesGS, MAtCha and DP-GS).
+        The area of each bubble is proportional to the method's PSNR.
+        <strong>Right:</strong> Surface reconstruction of the <em>Barn</em> by DP-GS, MAtCha and UDH, with details highlighted. UDH reconstructs fine structures more precisely.
+        <em>(Click to enlarge.)</em>
       </div>
     </div>
   </div>
@@ -543,18 +591,6 @@
       <video class="orbit-video" src="./resources/dtu_scan24_orbit.mp4" autoplay loop muted playsinline aria-label="DTU scan24 mesh orbit"></video>
       <video class="orbit-video" src="./resources/dtu_scan65_orbit.mp4" autoplay loop muted playsinline aria-label="DTU scan65 mesh orbit"></video>
       <video class="orbit-video" src="./resources/dtu_scan106_orbit.mp4" autoplay loop muted playsinline aria-label="DTU scan106 mesh orbit"></video>
-    </figure>
-  </div>
-
-  <hr />
-
-  <!-- ===== TnT precision/recall + Barn zoom-ins ===== -->
-  <div class="container section result-block">
-    <figure>
-      <figcaption>
-        Comparison of our method with previous sparse view Gaussian Splatting-based methods on the Tanks and Temples dataset.
-      </figcaption>
-      <img src="./resources/results_compare.jpg" alt="results compare" />
     </figure>
   </div>
 
